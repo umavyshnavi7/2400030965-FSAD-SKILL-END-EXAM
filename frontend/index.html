@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Manager — fsadendexam</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #1a73e8;
+      --blue-dk: #1558b0;
+      --green:   #34a853;
+      --green-dk:#2d8f47;
+      --red:     #ea4335;
+      --bg:      #f0f2f5;
+      --card:    #ffffff;
+      --border:  #e0e0e0;
+      --text:    #333333;
+      --muted:   #666666;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--blue);
+      color: #fff;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header span { font-size: 1.6rem; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      max-width: 960px;
+      margin: 28px auto 0;
+      padding: 0 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .tab-btn:first-child { border-radius: 8px 0 0 8px; }
+    .tab-btn:last-child  { border-radius: 0 8px 8px 0; border-left: none; }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 28px 32px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      color: var(--blue);
+      margin-bottom: 22px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e8f0fe;
+    }
+
+    /* ── FORM GRID ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 20px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.95rem;
+      background: #fafafa;
+      color: var(--text);
+      transition: border 0.2s, background 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #fff;
+    }
+    textarea { resize: vertical; height: 72px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 11px 28px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-blue  { background: var(--blue);  color: #fff; }
+    .btn-blue:hover  { background: var(--blue-dk); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dk); }
+    .btn-red   { background: var(--red);   color: #fff; font-size: 0.82rem; padding: 6px 14px; }
+    .btn-red:hover { background: #c62828; }
+    .form-actions { margin-top: 6px; display: flex; gap: 12px; align-items: center; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      padding: 14px 22px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: var(--green); }
+    #toast.error   { background: var(--red); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      margin-top: 28px;
+      overflow-x: auto;
+    }
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .table-header h3 { font-size: 1rem; color: var(--text); }
+    .badge {
+      background: #e8f0fe;
+      color: var(--blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead tr { background: #f5f7ff; }
+    th {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbff; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .status-Available    { background: #e6f4ea; color: #2d8f47; }
+    .status-Out-of-Stock { background: #fce8e6; color: #c62828; }
+    .status-Discontinued { background: #f1f3f4; color: #666; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .full { grid-column: 1; }
+      header { font-size: 1rem; padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>📦</span> Product Manager — fsadendexam
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('insert', this)">➕ Insert Product</button>
+  <button class="tab-btn"        onclick="switchTab('update', this)">✏️ Update Product</button>
+</div>
+
+<div class="main">
+
+  <!-- ── INSERT PANEL ── -->
+  <div id="panel-insert" class="panel active">
+    <div class="card">
+      <h2>Insert New Product</h2>
+      <form id="insertForm" onsubmit="handleInsert(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>Name *</label>
+            <input type="text" id="ins-name" required placeholder="e.g. Laptop"/>
+          </div>
+          <div class="field">
+            <label>Status *</label>
+            <select id="ins-status">
+              <option value="Available">Available</option>
+              <option value="Out of Stock">Out of Stock</option>
+              <option value="Discontinued">Discontinued</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Description</label>
+            <textarea id="ins-desc" placeholder="Product description..."></textarea>
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="ins-date"/>
+          </div>
+          <div class="field">
+            <label>Price (₹) *</label>
+            <input type="number" id="ins-price" required min="0" step="0.01" placeholder="e.g. 75000"/>
+          </div>
+          <div class="field">
+            <label>Quantity *</label>
+            <input type="number" id="ins-qty" required min="0" placeholder="e.g. 10"/>
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <input type="text" id="ins-cat" placeholder="e.g. Electronics"/>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-blue">Insert Product</button>
+          <button type="button" class="btn btn-green" onclick="resetInsert()">Clear</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Product Table -->
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>Product Records</h3>
+        <span class="badge" id="count-badge">0 records</span>
+      </div>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table id="productTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Price (₹)</th>
+              <th>Qty</th>
+              <th>Category</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="9" class="empty-state">No products yet. Insert one above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── UPDATE PANEL ── -->
+  <div id="panel-update" class="panel">
+    <div class="card">
+      <h2>Update Product by ID</h2>
+      <form id="updateForm" onsubmit="handleUpdate(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>Product ID *</label>
+            <input type="number" id="upd-id" required min="1" placeholder="Enter product ID"/>
+          </div>
+          <div class="field">
+            <label>New Name</label>
+            <input type="text" id="upd-name" placeholder="Leave blank to keep current"/>
+          </div>
+          <div class="field">
+            <label>New Status</label>
+            <select id="upd-status">
+              <option value="">-- No Change --</option>
+              <option value="Available">Available</option>
+              <option value="Out of Stock">Out of Stock</option>
+              <option value="Discontinued">Discontinued</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>New Price (₹)</label>
+            <input type="number" id="upd-price" min="0" step="0.01" placeholder="Leave blank to keep current"/>
+          </div>
+          <div class="field">
+            <label>New Quantity</label>
+            <input type="number" id="upd-qty" min="0" placeholder="Leave blank to keep current"/>
+          </div>
+          <div class="field">
+            <label>New Category</label>
+            <input type="text" id="upd-cat" placeholder="Leave blank to keep current"/>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-green">Update Product</button>
+          <button type="button" class="btn btn-blue" onclick="resetUpdate()">Clear</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Updated records preview -->
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>All Products</h3>
+        <span class="badge" id="count-badge2">0 records</span>
+      </div>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Price (₹)</th>
+              <th>Qty</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody2">
+            <tr><td colspan="8" class="empty-state">No products yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  // ── State ──
+  let products = [];
+  let nextId = 1;
+
+  // ── Tab switching ──
+  function switchTab(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+    renderTable2();
+  }
+
+  // ── Insert ──
+  function handleInsert(e) {
+    e.preventDefault();
+    const name  = document.getElementById('ins-name').value.trim();
+    const price = parseFloat(document.getElementById('ins-price').value);
+    const qty   = parseInt(document.getElementById('ins-qty').value);
+
+    if (!name || isNaN(price) || isNaN(qty)) {
+      showToast('Please fill all required fields.', 'error');
+      return;
+    }
+
+    const product = {
+      id:          nextId++,
+      name,
+      description: document.getElementById('ins-desc').value.trim(),
+      date:        document.getElementById('ins-date').value || new Date().toISOString().split('T')[0],
+      status:      document.getElementById('ins-status').value,
+      price:       price.toFixed(2),
+      quantity:    qty,
+      category:    document.getElementById('ins-cat').value.trim() || '—'
+    };
+
+    products.push(product);
+    renderTable();
+    resetInsert();
+    showToast('Product inserted! ID: ' + product.id, 'success');
+  }
+
+  function resetInsert() {
+    document.getElementById('insertForm').reset();
+  }
+
+  // ── Update ──
+  function handleUpdate(e) {
+    e.preventDefault();
+    const id = parseInt(document.getElementById('upd-id').value);
+    const p  = products.find(x => x.id === id);
+
+    if (!p) {
+      showToast('No product found with ID: ' + id, 'error');
+      return;
+    }
+
+    const newName   = document.getElementById('upd-name').value.trim();
+    const newStatus = document.getElementById('upd-status').value;
+    const newPrice  = document.getElementById('upd-price').value;
+    const newQty    = document.getElementById('upd-qty').value;
+    const newCat    = document.getElementById('upd-cat').value.trim();
+
+    if (newName)   p.name     = newName;
+    if (newStatus) p.status   = newStatus;
+    if (newPrice)  p.price    = parseFloat(newPrice).toFixed(2);
+    if (newQty)    p.quantity = parseInt(newQty);
+    if (newCat)    p.category = newCat;
+
+    renderTable();
+    renderTable2();
+    resetUpdate();
+    showToast('Product ID ' + id + ' updated successfully!', 'success');
+  }
+
+  function resetUpdate() {
+    document.getElementById('updateForm').reset();
+  }
+
+  // ── Delete ──
+  function deleteProduct(id) {
+    products = products.filter(p => p.id !== id);
+    renderTable();
+    renderTable2();
+    showToast('Product ID ' + id + ' deleted.', 'error');
+  }
+
+  // ── Render table (Insert panel) ──
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    document.getElementById('count-badge').textContent = products.length + ' record' + (products.length !== 1 ? 's' : '');
+
+    if (products.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No products yet. Insert one above.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td><strong>${p.id}</strong></td>
+        <td>${p.name}</td>
+        <td>${p.description || '—'}</td>
+        <td>${p.date}</td>
+        <td><span class="status-badge status-${p.status.replace(/ /g,'-')}">${p.status}</span></td>
+        <td>₹${Number(p.price).toLocaleString('en-IN')}</td>
+        <td>${p.quantity}</td>
+        <td>${p.category}</td>
+        <td><button class="btn btn-red" onclick="deleteProduct(${p.id})">Delete</button></td>
+      </tr>`).join('');
+  }
+
+  // ── Render table (Update panel) ──
+  function renderTable2() {
+    const tbody = document.getElementById('tableBody2');
+    document.getElementById('count-badge2').textContent = products.length + ' record' + (products.length !== 1 ? 's' : '');
+
+    if (products.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No products yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td><strong>${p.id}</strong></td>
+        <td>${p.name}</td>
+        <td>${p.description || '—'}</td>
+        <td>${p.date}</td>
+        <td><span class="status-badge status-${p.status.replace(/ /g,'-')}">${p.status}</span></td>
+        <td>₹${Number(p.price).toLocaleString('en-IN')}</td>
+        <td>${p.quantity}</td>
+        <td>${p.category}</td>
+      </tr>`).join('');
+  }
+
+  // ── Toast ──
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + type;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.className = ''; }, 3000);
+  }
+
+  // Set today's date as default
+  document.getElementById('ins-date').value = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
